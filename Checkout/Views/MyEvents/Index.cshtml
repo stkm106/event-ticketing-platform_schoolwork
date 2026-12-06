@@ -5,8 +5,14 @@
     var cur = (EventStatus?)ViewBag.Status;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="page-title mb-0">Sự kiện của tôi</h2>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <h2 class="page-title mb-0">Sự kiện của tôi</h2>
+        <div class="btn-group" role="group">
+            <a class="btn btn-sm btn-brand" asp-action="Index">📅 Sự kiện</a>
+            <a class="btn btn-sm btn-outline-brand" asp-action="Staff">👥 Quản lý Staff</a>
+        </div>
+    </div>
     <a class="btn btn-brand" asp-action="Create">＋ Tạo sự kiện</a>
 </div>
 
@@ -14,14 +20,16 @@
     <a class="chip @(cur == null ? "chip-on" : "")" href="/MyEvents">Tất cả</a>
     @foreach (var s in Enum.GetValues<EventStatus>())
     {
-        <a class="chip @(cur == s ? "chip-on" : "")" href="/MyEvents?status=@s">@(s switch
-        {
-            EventStatus.Draft => "Nháp",
-            EventStatus.Pending => "Chờ duyệt",
-            EventStatus.Published => "Đang mở bán",
-            EventStatus.Rejected => "Bị từ chối",
-            _ => "Đã hủy"
-        })</a>
+        <a class="chip @(cur == s ? "chip-on" : "")" href="/MyEvents?status=@s">
+            @(s switch
+            {
+                EventStatus.Draft => "Nháp",
+                EventStatus.Pending => "Chờ duyệt",
+                EventStatus.Published => "Đang mở bán",
+                EventStatus.Rejected => "Bị từ chối",
+                _ => "Đã hủy"
+            })
+        </a>
     }
 </div>
 
@@ -38,10 +46,10 @@ else
     foreach (var ev in Model.Items)
     {
         <div class="my-ev">
-            <div class="my-ev-cover" style="@ev.CoverStyle"></div>
+            <a asp-action="Details" asp-route-id="@ev.Id" class="my-ev-cover" style="@ev.CoverStyle"></a>
             <div class="my-ev-main">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <strong>@ev.Title</strong>
+                    <a asp-action="Details" asp-route-id="@ev.Id" class="text-dark"><strong>@ev.Title</strong></a>
                     <partial name="_EventStatusBadge" model="ev.Status" />
                 </div>
                 <div class="text-muted small">
@@ -53,6 +61,7 @@ else
                 }
             </div>
             <div class="my-ev-actions">
+                <a class="btn btn-sm btn-outline-brand" asp-action="Details" asp-route-id="@ev.Id">Xem</a>
                 @if (ev.Status == EventStatus.Draft || ev.Status == EventStatus.Rejected)
                 {
                     <a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@ev.Id">Sửa</a>
@@ -62,7 +71,6 @@ else
                 }
                 @if (ev.Status == EventStatus.Published)
                 {
-                    <a class="btn btn-sm btn-outline-brand" asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">Xem</a>
                     <form asp-action="Cancel" asp-route-id="@ev.Id" method="post" class="d-inline"
                           onsubmit="return confirm('Hủy sự kiện này? Mọi đơn và vé sẽ bị hủy, người mua sẽ nhận email.');">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Hủy sự kiện</button>

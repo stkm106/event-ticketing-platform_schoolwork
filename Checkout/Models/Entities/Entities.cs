@@ -39,6 +39,7 @@ public class Event
     public DateTime EndTime { get; set; }
     public EventStatus Status { get; set; }
     public string? RejectionReason { get; set; }
+    public int CheckInOpenBeforeHours { get; set; } = 2;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime? CancelledAt { get; set; }
 

@@ -4,11 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Checkout.Controllers.Api;
 
-public class ScanRequest { public string? TicketCode { get; set; } }
-
 [ApiController]
 [Route("api/checkin")]
-[Authorize(Roles = "Staff")]
+[Authorize(Policy = "StaffOnly")]
 public class CheckInApiController : ControllerBase
 {
     private readonly ICheckInService _svc;
@@ -16,6 +14,6 @@ public class CheckInApiController : ControllerBase
 
     [HttpPost("scan")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Scan([FromBody] ScanRequest req) =>
-        Ok(await _svc.CheckInAsync(User.GetUserId()!.Value, req.TicketCode));
+    public async Task<IActionResult> Scan([FromBody] CheckInRequest req) =>
+        Ok(await _svc.CheckInAsync(User.GetUserId()!.Value, req));
 }

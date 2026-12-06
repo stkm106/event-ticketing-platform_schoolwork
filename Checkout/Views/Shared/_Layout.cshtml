@@ -8,7 +8,12 @@
     var initial = name.Length > 0 ? name.Substring(0, 1).ToUpper() : "?";
     var roleText = role switch { "Admin" => "Quản trị viên", "Staff" => "Nhân viên soát vé", _ => "Thành viên" };
     var ctl = (ViewContext.RouteData.Values["controller"] as string) ?? "";
+    var act = (ViewContext.RouteData.Values["action"] as string) ?? "";
     string Act(params string[] c) => c.Any(x => string.Equals(x, ctl, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+    var isStaffPage = string.Equals(ctl, "MyEvents", StringComparison.OrdinalIgnoreCase)
+                      && string.Equals(act, "Staff", StringComparison.OrdinalIgnoreCase);
+    var isMyEventsActive = (string.Equals(ctl, "MyEvents", StringComparison.OrdinalIgnoreCase) && !isStaffPage)
+                           || string.Equals(ctl, "EventReports", StringComparison.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -50,7 +55,8 @@
                     {
                         <div class="side-label">Của tôi</div>
                         <a class="@Act("MyTickets", "Checkout")" href="/MyTickets/Orders">🎫 Vé của tôi</a>
-                        <a class="@Act("MyEvents", "EventReports")" href="/MyEvents">📅 Sự kiện của tôi</a>
+                        <a class="@(isMyEventsActive ? "active" : "")" href="/MyEvents">📅 Sự kiện</a>
+                        <a class="@(isStaffPage ? "active" : "")" href="/MyEvents/Staff">👥 Quản lý Staff</a>
                         <a class="@Act("Favorites")" href="/Favorites">❤️ Yêu thích</a>
                     }
                     @if (role == "Admin")

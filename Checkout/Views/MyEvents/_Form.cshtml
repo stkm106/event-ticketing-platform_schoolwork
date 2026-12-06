@@ -23,13 +23,18 @@
                     <label asp-for="Location" class="form-label"></label>
                     <input asp-for="Location" class="form-control" placeholder="VD: Nhà hát Thành phố, Quận 1" />
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label asp-for="StartTime" class="form-label"></label>
                     <input asp-for="StartTime" type="datetime-local" class="form-control" min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label asp-for="EndTime" class="form-label"></label>
                     <input asp-for="EndTime" type="datetime-local" class="form-control" min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="CheckInOpenBeforeHours" class="form-label"></label>
+                    <input asp-for="CheckInOpenBeforeHours" type="number" min="0" max="72" class="form-control" />
+                    <small class="text-muted">VD: 2 = mở soát vé trước 2 tiếng.</small>
                 </div>
             </div>
             <div>

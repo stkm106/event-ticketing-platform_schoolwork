@@ -1,39 +1,68 @@
-﻿@model List<Checkout.Controllers.AssignedEventRow>
-@{ ViewData["Title"] = "Soát vé"; }
+﻿@model List<Checkout.Services.AssignedEventRow>
+@{
+    ViewData["Title"] = "Soát vé";
+}
 
 <h2 class="page-title">Soát vé</h2>
 
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="panel">
-            <h5 class="mb-3">Quét hoặc nhập mã vé</h5>
+            <h5 class="mb-3">Chọn sự kiện & Quét mã vé</h5>
 
-            <div class="input-group mb-3">
-                <input id="code" class="form-control" placeholder="Nhập mã vé rồi nhấn Enter" autocomplete="off" />
-                <button id="btn-manual" class="btn btn-brand">Soát vé</button>
-            </div>
+            @if (!Model.Any())
+            {
+                <div class="alert alert-warning mb-0">
+                    Bạn chưa được phân công sự kiện nào đang diễn ra hoặc sắp diễn ra.
+                </div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <label for="event-select" class="form-label fw-semibold">Sự kiện đang soát vé</label>
+                    <select id="event-select" class="form-select">
+                        @foreach (var e in Model)
+                        {
+                            <option value="@e.Id"
+                                    data-open="@e.CheckInOpensAt.ToString("HH:mm dd/MM/yyyy")"
+                                    data-end="@e.EndTime.ToString("HH:mm dd/MM/yyyy")"
+                                    data-loc="@e.Location">
+                                @e.Title (@e.StartTime.ToString("HH:mm dd/MM/yyyy"))
+                            </option>
+                        }
+                    </select>
+                    <small id="event-window-hint" class="text-muted d-block mt-1"></small>
+                </div>
 
-            <button id="btn-cam" class="btn btn-outline-brand mb-3">📷 Bật camera quét QR</button>
-            <div id="reader" style="max-width:420px"></div>
+                <div class="input-group mb-3">
+                    <input id="code" class="form-control" placeholder="Nhập mã vé rồi nhấn Enter" autocomplete="off" />
+                    <button id="btn-manual" class="btn btn-brand">Soát vé</button>
+                </div>
 
-            <div id="result" class="mt-3" style="display:none"></div>
+                <button id="btn-cam" class="btn btn-outline-brand mb-3">📷 Bật camera quét QR</button>
+                <div id="reader" style="max-width:420px"></div>
+
+                <div id="result" class="mt-3" style="display:none"></div>
+            }
         </div>
     </div>
 
     <div class="col-lg-5">
         <div class="panel">
-            <h5 class="mb-3">Sự kiện được phân công</h5>
+            <h5 class="mb-3">Sự kiện được phân công (@Model.Count)</h5>
             @if (!Model.Any())
             {
                 <p class="text-muted mb-0">Bạn chưa được phân công sự kiện nào đang diễn ra hoặc sắp diễn ra.</p>
             }
             @foreach (var e in Model)
             {
-                <div class="mb-3">
+                <div class="p-3 rounded-3 mb-2" style="border: 1px solid var(--line); background: #fcfbff;">
                     <strong>@e.Title</strong>
-                    <div class="small text-muted">🕒 @e.StartTime.ToString("HH:mm dd/MM/yyyy") – @e.EndTime.ToString("HH:mm dd/MM")</div>
+                    <div class="small text-muted mt-1">🕒 @e.StartTime.ToString("HH:mm dd/MM/yyyy") – @e.EndTime.ToString("HH:mm dd/MM")</div>
                     <div class="small text-muted">📍 @e.Location</div>
-                    <div class="small">Soát vé từ <b>@e.StartTime.AddHours(-2).ToString("HH:mm dd/MM")</b></div>
+                    <div class="small mt-1" style="color: var(--brand);">
+                        🚪 Cổng mở soát vé: <b>@e.CheckInOpensAt.ToString("HH:mm dd/MM/yyyy")</b> (trước @e.CheckInOpenBeforeHours giờ)
+                    </div>
                 </div>
             }
         </div>
@@ -41,72 +70,84 @@
 </div>
 
 @section Scripts {
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script>
-(function () {
-    const token = () => document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
-    const box = document.getElementById('result');
-    const input = document.getElementById('code');
-    let busy = false, lastCode = '', lastAt = 0;
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        (function() {
+            const sel = document.getElementById('event-select');
+            if (!sel) return;
 
-    function show(r) {
-        box.style.display = 'block';
-        box.className = 'alert ' + (r.ok ? 'alert-success' : 'alert-danger');
-        const lines = [`<strong>${r.ok ? '✅' : '❌'} ${r.message}</strong>`];
-        if (r.eventTitle) lines.push('Sự kiện: ' + r.eventTitle);
-        if (r.ticketType) lines.push('Loại vé: ' + r.ticketType);
-        if (r.buyer) lines.push('Người mua: ' + r.buyer);
-        box.innerHTML = lines.join('<br>');
-    }
+            const hint = document.getElementById('event-window-hint');
+            function updateHint() {
+                const opt = sel.options[sel.selectedIndex];
+                if (!opt || !hint) return;
+                hint.textContent = `Cổng mở từ ${opt.dataset.open} đến ${opt.dataset.end} · 📍 ${opt.dataset.loc}`;
+            }
+            sel.addEventListener('change', updateHint);
+            updateHint();
 
-    async function checkin(code) {
-        code = (code || '').trim();
-        if (!code || busy) return;
-        busy = true;
-        try {
-            const res = await fetch('/api/checkin/scan', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token() },
-                body: JSON.stringify({ ticketCode: code })
+            const token = () => document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
+            const box = document.getElementById('result');
+            const input = document.getElementById('code');
+            let busy = false, lastCode = '', lastAt = 0;
+
+            function show(r) {
+                box.style.display = 'block';
+                box.className = 'alert ' + (r.ok ? 'alert-success' : 'alert-danger');
+                const lines = [`<strong>${r.ok ? '✅' : '❌'} ${r.message}</strong>`];
+                if (r.eventTitle) lines.push('Sự kiện: ' + r.eventTitle);
+                if (r.ticketType) lines.push('Loại vé: ' + r.ticketType);
+                if (r.buyer) lines.push('Người mua: ' + r.buyer);
+                box.innerHTML = lines.join('<br>');
+            }
+
+            async function checkin(code) {
+                code = (code || '').trim();
+                const eventId = parseInt(sel.value, 10);
+                if (!code || !eventId || busy) return;
+                busy = true;
+                try {
+                    const res = await fetch('/api/checkin/scan', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token() },
+                        body: JSON.stringify({ eventId: eventId, ticketCode: code })
+                    });
+                    if (res.status === 401 || res.status === 403) { location.href = '/Account/Login'; return; }
+                    show(await res.json());
+                } catch {
+                    show({ ok: false, message: 'Lỗi kết nối, thử lại.' });
+                } finally {
+                    busy = false;
+                    input.value = '';
+                    input.focus();
+                }
+            }
+
+            document.getElementById('btn-manual').addEventListener('click', () => checkin(input.value));
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkin(input.value); } });
+
+            let scanner = null;
+            const btnCam = document.getElementById('btn-cam');
+            btnCam.addEventListener('click', async () => {
+                if (scanner) {
+                    await scanner.stop().catch(() => { });
+                    scanner.clear(); scanner = null;
+                    btnCam.textContent = '📷 Bật camera quét QR';
+                    return;
+                }
+                scanner = new Html5Qrcode('reader');
+                try {
+                    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, text => {
+                        const now = Date.now();
+                        if (text === lastCode && now - lastAt < 3000) return;
+                        lastCode = text; lastAt = now;
+                        checkin(text);
+                    });
+                    btnCam.textContent = '⏹ Tắt camera';
+                } catch {
+                    scanner = null;
+                    alert('Không mở được camera. Hãy cho phép quyền camera (trang phải chạy HTTPS hoặc localhost), hoặc nhập mã tay.');
+                }
             });
-            if (res.status === 401 || res.status === 403) { location.href = '/Account/Login'; return; }
-            show(await res.json());
-        } catch {
-            show({ ok: false, message: 'Lỗi kết nối, thử lại.' });
-        } finally {
-            busy = false;
-            input.value = '';
-            input.focus();
-        }
-    }
-
-    document.getElementById('btn-manual').addEventListener('click', () => checkin(input.value));
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkin(input.value); } });
-
-    let scanner = null;
-    const btnCam = document.getElementById('btn-cam');
-    btnCam.addEventListener('click', async () => {
-        if (scanner) {
-            await scanner.stop().catch(() => {});
-            scanner.clear(); scanner = null;
-            btnCam.textContent = '📷 Bật camera quét QR';
-            return;
-        }
-        scanner = new Html5Qrcode('reader');
-        try {
-            await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, text => {
-                const now = Date.now();
-                // Cùng một mã trong 3 giây thì bỏ qua, tránh quét lặp
-                if (text === lastCode && now - lastAt < 3000) return;
-                lastCode = text; lastAt = now;
-                checkin(text);
-            });
-            btnCam.textContent = '⏹ Tắt camera';
-        } catch {
-            scanner = null;
-            alert('Không mở được camera. Hãy cho phép quyền camera (trang phải chạy HTTPS hoặc localhost), hoặc nhập mã tay.');
-        }
-    });
-})();
-</script>
+        })();
+    </script>
 }
