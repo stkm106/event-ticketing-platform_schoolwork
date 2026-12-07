@@ -62,6 +62,7 @@ else
             </div>
             <div class="my-ev-actions">
                 <a class="btn btn-sm btn-outline-brand" asp-action="Details" asp-route-id="@ev.Id">Xem</a>
+                <a class="btn btn-sm btn-outline-brand" asp-controller="EventReports" asp-action="Dashboard" asp-route-id="@ev.Id">📊 Báo cáo</a>
                 @if (ev.Status == EventStatus.Draft || ev.Status == EventStatus.Rejected)
                 {
                     <a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@ev.Id">Sửa</a>
