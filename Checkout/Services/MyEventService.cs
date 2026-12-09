@@ -98,7 +98,6 @@ public class MyEventService : IMyEventService
                 CategoryName = e.Category.Name,
                 StartTime = e.StartTime,
                 EndTime = e.EndTime,
-                CheckInOpenBeforeHours = e.CheckInOpenBeforeHours,
                 Status = e.Status,
                 RejectionReason = e.RejectionReason,
                 CreatedAt = e.CreatedAt,
@@ -160,7 +159,6 @@ public class MyEventService : IMyEventService
             Location = ev.Location,
             StartTime = ev.StartTime,
             EndTime = ev.EndTime,
-            CheckInOpenBeforeHours = ev.CheckInOpenBeforeHours,
             BannerUrl = ev.BannerUrl,
             Status = ev.Status,
             RejectionReason = ev.RejectionReason,
@@ -201,7 +199,6 @@ public class MyEventService : IMyEventService
         ev.Location = vm.Location.Trim();
         ev.StartTime = vm.StartTime!.Value;
         ev.EndTime = vm.EndTime!.Value;
-        ev.CheckInOpenBeforeHours = vm.CheckInOpenBeforeHours;
         if (newBannerUrl != null) ev.BannerUrl = newBannerUrl;
 
         foreach (var t in vm.TicketTypes)

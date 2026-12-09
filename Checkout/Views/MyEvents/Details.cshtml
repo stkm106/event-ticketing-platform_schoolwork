@@ -61,7 +61,6 @@
 
             <div class="detail-facts mb-4">
                 <div>🕒 <strong>Thời gian diễn ra:</strong> @Model.StartTime.ToString("HH:mm dd/MM/yyyy") – @Model.EndTime.ToString("HH:mm dd/MM/yyyy")</div>
-                <div>🚪 <strong>Mở cổng soát vé:</strong> Từ @Model.CheckInOpensAt.ToString("HH:mm dd/MM/yyyy") (trước @Model.CheckInOpenBeforeHours giờ)</div>
                 <div>📍 <strong>Địa điểm:</strong> @Model.Location</div>
                 <div>🎫 <strong>Tổng vé đã bán:</strong> @Model.SoldTickets / @Model.TotalTickets vé</div>
             </div>
@@ -192,7 +191,7 @@
                             }
                         </select>
                         <small class="text-muted d-block mt-2">
-                            Nhân viên được thêm có thể đăng nhập bằng tài khoản riêng và quét vé sự kiện này từ @Model.CheckInOpensAt.ToString("HH:mm dd/MM/yyyy").
+                            Nhân viên được thêm có thể đăng nhập bằng tài khoản riêng và quét vé cho sự kiện này.
                         </small>
                     }
                 </div>

@@ -50,10 +50,6 @@ public class EventFormViewModel : IValidatableObject
     [Display(Name = "Kết thúc")]
     public DateTime? EndTime { get; set; }
 
-    [Range(0, 72, ErrorMessage = "Thời gian mở cổng soát vé phải từ 0 đến 72 giờ")]
-    [Display(Name = "Mở cổng soát vé trước (giờ)")]
-    public int CheckInOpenBeforeHours { get; set; } = 2;
-
     public string? BannerUrl { get; set; }
     public IFormFile? BannerFile { get; set; }
 
@@ -147,7 +143,6 @@ public class MyEventDetailViewModel
     public string CategoryName { get; set; } = string.Empty;
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
-    public int CheckInOpenBeforeHours { get; set; }
     public EventStatus Status { get; set; }
     public string? RejectionReason { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -157,7 +152,6 @@ public class MyEventDetailViewModel
     public List<EventStaffItemViewModel> AssignedStaff { get; set; } = new();
     public List<EventStaffItemViewModel> AvailableStaff { get; set; } = new();
 
-    public DateTime CheckInOpensAt => StartTime.AddHours(-CheckInOpenBeforeHours);
     public int TotalTickets => TicketTypes.Sum(t => t.TotalQuantity);
     public int SoldTickets => TicketTypes.Sum(t => t.SoldQuantity);
 

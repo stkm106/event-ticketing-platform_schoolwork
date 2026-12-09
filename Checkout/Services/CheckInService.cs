@@ -11,8 +11,6 @@ public class AssignedEventRow
     public string Location { get; set; } = string.Empty;
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
-    public int CheckInOpenBeforeHours { get; set; }
-    public DateTime CheckInOpensAt => StartTime.AddHours(-CheckInOpenBeforeHours);
 }
 
 public class CheckInRequest
@@ -43,19 +41,17 @@ public class CheckInService : ICheckInService
 
     public Task<List<AssignedEventRow>> GetAssignedEventsAsync(int staffId)
     {
-        var now = DateTime.Now;
         return _db.Events.AsNoTracking()
-            .Where(e => e.Status == EventStatus.Published && e.EndTime > now
+            .Where(e => e.Status == EventStatus.Published
                         && e.StaffAssignments.Any(s => s.StaffId == staffId))
-            .OrderBy(e => e.StartTime)
+            .OrderByDescending(e => e.StartTime)
             .Select(e => new AssignedEventRow
             {
                 Id = e.Id,
                 Title = e.Title,
                 Location = e.Location,
                 StartTime = e.StartTime,
-                EndTime = e.EndTime,
-                CheckInOpenBeforeHours = e.CheckInOpenBeforeHours
+                EndTime = e.EndTime
             })
             .ToListAsync();
     }
@@ -85,9 +81,6 @@ public class CheckInService : ICheckInService
                 TypeName = x.TicketType.Name,
                 EventId = x.Order.EventId,
                 Title = x.Order.Event.Title,
-                Start = x.Order.Event.StartTime,
-                End = x.Order.Event.EndTime,
-                OpenBeforeHours = x.Order.Event.CheckInOpenBeforeHours,
                 EventStatus = x.Order.Event.Status,
                 OrderStatus = x.Order.Status,
                 Buyer = x.Order.Buyer.FullName
@@ -118,12 +111,6 @@ public class CheckInService : ICheckInService
             return new(false, "already_used", $"Vé đã được sử dụng lúc {t.CheckedInAt:HH:mm dd/MM/yyyy}.", t.Title, t.TypeName, t.Buyer, t.CheckedInAt);
 
         var now = DateTime.Now;
-        var openAt = t.Start.AddHours(-t.OpenBeforeHours);
-        if (now < openAt)
-            return new(false, "outside_window", $"Chưa đến giờ soát vé (cổng mở từ {openAt:HH:mm dd/MM/yyyy}).", t.Title, t.TypeName, t.Buyer);
-
-        if (now > t.End)
-            return new(false, "outside_window", "Sự kiện đã kết thúc, đã hết giờ soát vé.", t.Title, t.TypeName, t.Buyer);
 
         // Cập nhật nguyên tử: hai thiết bị quét cùng lúc thì chỉ một bên thành công
         var n = await _db.Tickets

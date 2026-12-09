@@ -13,7 +13,7 @@
             @if (!Model.Any())
             {
                 <div class="alert alert-warning mb-0">
-                    Bạn chưa được phân công sự kiện nào đang diễn ra hoặc sắp diễn ra.
+                    Bạn chưa được phân công sự kiện nào đang mở bán.
                 </div>
             }
             else
@@ -24,7 +24,7 @@
                         @foreach (var e in Model)
                         {
                             <option value="@e.Id"
-                                    data-open="@e.CheckInOpensAt.ToString("HH:mm dd/MM/yyyy")"
+                                    data-start="@e.StartTime.ToString("HH:mm dd/MM/yyyy")"
                                     data-end="@e.EndTime.ToString("HH:mm dd/MM/yyyy")"
                                     data-loc="@e.Location">
                                 @e.Title (@e.StartTime.ToString("HH:mm dd/MM/yyyy"))
@@ -52,7 +52,7 @@
             <h5 class="mb-3">Sự kiện được phân công (@Model.Count)</h5>
             @if (!Model.Any())
             {
-                <p class="text-muted mb-0">Bạn chưa được phân công sự kiện nào đang diễn ra hoặc sắp diễn ra.</p>
+                <p class="text-muted mb-0">Bạn chưa được phân công sự kiện nào đang mở bán.</p>
             }
             @foreach (var e in Model)
             {
@@ -60,9 +60,6 @@
                     <strong>@e.Title</strong>
                     <div class="small text-muted mt-1">🕒 @e.StartTime.ToString("HH:mm dd/MM/yyyy") – @e.EndTime.ToString("HH:mm dd/MM")</div>
                     <div class="small text-muted">📍 @e.Location</div>
-                    <div class="small mt-1" style="color: var(--brand);">
-                        🚪 Cổng mở soát vé: <b>@e.CheckInOpensAt.ToString("HH:mm dd/MM/yyyy")</b> (trước @e.CheckInOpenBeforeHours giờ)
-                    </div>
                 </div>
             }
         </div>
@@ -80,7 +77,7 @@
             function updateHint() {
                 const opt = sel.options[sel.selectedIndex];
                 if (!opt || !hint) return;
-                hint.textContent = `Cổng mở từ ${opt.dataset.open} đến ${opt.dataset.end} · 📍 ${opt.dataset.loc}`;
+                hint.textContent = `Diễn ra: ${opt.dataset.start} – ${opt.dataset.end} · 📍 ${opt.dataset.loc}`;
             }
             sel.addEventListener('change', updateHint);
             updateHint();
