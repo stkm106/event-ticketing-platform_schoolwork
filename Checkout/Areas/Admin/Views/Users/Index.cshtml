@@ -1,4 +1,4 @@
-﻿@model Checkout.Models.Common.PagedResult<Checkout.Models.ViewModels.Admin.UserRowViewModel>
+﻿@model Checkout.Models.Common.PagedResult<Checkout.Areas.Admin.Models.UserRowViewModel>
 @using Checkout.Models.Enums
 @{
     ViewData["Title"] = "Quản lý người dùng";
@@ -12,23 +12,17 @@
     <a class="btn btn-brand" asp-action="CreateStaff">＋ Tạo tài khoản Staff</a>
 </div>
 
-<form class="row g-2 mb-3" method="get" asp-action="Index">
-    <div class="col-md-5">
-        <input class="form-control" name="q" value="@q" placeholder="Tìm theo tên hoặc email..." />
-    </div>
-    <div class="col-md-4">
-        <select class="form-select" name="role">
-            <option value="">Tất cả vai trò</option>
-            @foreach (UserRole r in Enum.GetValues(typeof(UserRole)))
-            {
-                <option value="@r" selected="@(role == r)">@r</option>
-            }
-        </select>
-    </div>
-    <div class="col-md-3 d-flex gap-2">
-        <button class="btn btn-brand" type="submit">Lọc</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Đặt lại</a>
-    </div>
+<form class="d-flex flex-wrap gap-2 mb-3" method="get" asp-action="Index">
+    <input class="form-control" style="width:350px;max-width:100%" name="q" value="@q" placeholder="Tìm theo tên hoặc email..." />
+    <select class="form-select" style="width:150px;max-width:100%" name="role">
+        <option value="">Tất cả vai trò</option>
+        @foreach (UserRole r in Enum.GetValues(typeof(UserRole)))
+        {
+            <option value="@r" selected="@(role == r)">@r</option>
+        }
+    </select>
+    <button class="btn btn-brand" type="submit">Lọc</button>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center" asp-action="Index">Đặt lại</a>
 </form>
 
 <div class="table-responsive">
