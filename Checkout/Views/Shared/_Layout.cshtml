@@ -20,10 +20,19 @@
 
     var ctl = (ViewContext.RouteData.Values["controller"] as string) ?? "";
     var action = (ViewContext.RouteData.Values["action"] as string) ?? "";
+    var area = (ViewContext.RouteData.Values["area"] as string) ?? "";
 
+    // Menu công khai: chỉ sáng khi KHÔNG ở trong khu Admin
     string Act(params string[] controllers) =>
-        controllers.Any(x => string.Equals(
+        area == "" && controllers.Any(x => string.Equals(
             x, ctl, StringComparison.OrdinalIgnoreCase))
+            ? "active"
+            : "";
+
+    // Menu Admin: chỉ sáng khi đang ở khu Admin và đúng controller
+    string ActAdmin(string controller) =>
+        area == "Admin" && string.Equals(
+            controller, ctl, StringComparison.OrdinalIgnoreCase)
             ? "active"
             : "";
 
@@ -120,18 +129,18 @@
                     {
                         <div class="side-label">Quản trị</div>
 
-                        <a class="@Act("AdminEvents")"
-                           href="/AdminEvents/Pending">
+                        <a class="@ActAdmin("Events")"
+                           href="/Admin/Events/Pending">
                             ✅ Duyệt sự kiện
                         </a>
 
-                        <a class="@Act("AdminUsers")"
-                           href="/AdminUsers">
+                        <a class="@ActAdmin("Users")"
+                           href="/Admin/Users">
                             👥 Người dùng
                         </a>
 
-                        <a class="@Act("AdminCategories")"
-                           href="/AdminCategories">
+                        <a class="@ActAdmin("Categories")"
+                           href="/Admin/Categories">
                             🏷️ Danh mục
                         </a>
                     }
@@ -157,6 +166,7 @@
                 </nav>
 
                 <form class="side-foot"
+                      asp-area=""
                       asp-controller="Account"
                       asp-action="Logout"
                       method="post">
