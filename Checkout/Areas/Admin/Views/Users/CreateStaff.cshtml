@@ -24,15 +24,15 @@
         <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="OwnerClientId" class="form-label"></label>
-        <select asp-for="OwnerClientId" class="form-select">
-            <option value="0">-- Chọn Client chủ --</option>
-            @foreach (var c in Model.Clients)
+        <label asp-for="OwnerOrganizerId" class="form-label"></label>
+        <select asp-for="OwnerOrganizerId" class="form-select">
+            <option value="0">-- Chọn Organizer chủ --</option>
+            @foreach (var c in Model.Organizers)
             {
                 <option value="@c.Id">@c.FullName (@c.Email)</option>
             }
         </select>
-        <span asp-validation-for="OwnerClientId" class="text-danger small"></span>
+        <span asp-validation-for="OwnerOrganizerId" class="text-danger small"></span>
     </div>
     <button class="btn btn-brand">Tạo Staff</button>
 </form>

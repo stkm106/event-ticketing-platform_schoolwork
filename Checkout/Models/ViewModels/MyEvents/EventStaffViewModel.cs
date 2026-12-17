@@ -1,12 +1,6 @@
 ﻿namespace Checkout.Models.ViewModels.MyEvents;
 
-public class StaffRowViewModel
-{
-    public int Id { get; set; }
-    public string FullName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public bool IsActive { get; set; }
-}
+// StaffRowViewModel được định nghĩa trong MyEventsViewModels.cs (bản đầy đủ hơn), không khai báo lại ở đây.
 
 public class AssignStaffViewModel
 {

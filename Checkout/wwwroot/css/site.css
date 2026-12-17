@@ -1086,3 +1086,46 @@ a.chip-on:hover {
 .validation-summary-valid {
     display: none;
 }
+
+/* Nút tab trong trang báo cáo: cùng chiều cao dù đang chọn hay không */
+.report-tabs .btn {
+    padding: .3rem 1rem;
+    border: 1.5px solid var(--brand);
+}
+
+/* Nút chỉ có icon (Admin: xem / gỡ / ẩn / xóa) - dựng bằng khối hộp, không dùng SVG */
+.icon-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    list-style: none;
+}
+
+    .icon-btn::-webkit-details-marker {
+        display: none;
+    }
+
+/* Con mắt gạch chéo = ẩn */
+.icon-eye-off {
+    position: relative;
+    display: inline-block;
+}
+
+    .icon-eye-off::after {
+        content: "";
+        position: absolute;
+        left: -3px;
+        right: -3px;
+        top: 50%;
+        height: 2px;
+        background: #6c757d;
+        box-shadow: 0 0 0 1px #fff;
+        transform: rotate(-40deg);
+    }

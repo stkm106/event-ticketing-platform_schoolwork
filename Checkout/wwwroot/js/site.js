@@ -12,7 +12,7 @@
                 headers: { 'RequestVerificationToken': token() }
             });
             if (res.status === 401) { location.href = loginUrl(); return; }
-            if (res.status === 403) { alert('Chỉ tài khoản Client mới dùng được mục Yêu thích.'); return; }
+            if (res.status === 403) { alert('Chỉ tài khoản Khách hàng (Client) mới dùng được mục Yêu thích.'); return; }
             if (!res.ok) throw new Error();
 
             const data = await res.json();

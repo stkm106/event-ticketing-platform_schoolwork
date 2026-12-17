@@ -16,9 +16,9 @@ public class CreateStaffViewModel
     [Display(Name = "Mật khẩu")]
     public string Password { get; set; } = string.Empty;
 
-    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn Client chủ")]
-    [Display(Name = "Client chủ")]
-    public int OwnerClientId { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn Organizer chủ")]
+    [Display(Name = "Organizer chủ")]
+    public int OwnerOrganizerId { get; set; }
 
-    public List<UserRowViewModel> Clients { get; set; } = new();
+    public List<UserRowViewModel> Organizers { get; set; } = new();
 }

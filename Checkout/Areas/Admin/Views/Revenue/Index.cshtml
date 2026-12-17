@@ -1,0 +1,81 @@
+﻿@model Checkout.Areas.Admin.Models.PlatformRevenueViewModel
+@{ ViewData["Title"] = "Doanh thu nền tảng"; }
+
+<h2 class="page-title">Doanh thu nền tảng</h2>
+<p class="text-muted">Phí hoa hồng @Model.CommissionRate.ToString("P0") trên giá trị vé, do Organizer chịu. Chỉ tính đơn đã thanh toán; đơn hủy/hết hạn không tính, vé miễn phí không có phí.</p>
+
+<form class="d-flex flex-wrap gap-2 align-items-center mb-3" method="get" asp-action="Index">
+    <label class="small text-muted">Từ</label>
+    <input type="date" class="form-control" style="width:170px" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" />
+    <label class="small text-muted">Đến</label>
+    <input type="date" class="form-control" style="width:170px" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" />
+    <button class="btn btn-brand" type="submit">Lọc</button>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center" asp-action="Index">Đặt lại</a>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="panel mb-0 h-100">
+            <div class="text-muted small fw-semibold">PHÍ NỀN TẢNG THU ĐƯỢC</div>
+            <div class="fs-3 fw-bold mt-1" style="color: var(--brand2);">@Model.TotalFee.ToString("N0") đ</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="panel mb-0 h-100">
+            <div class="text-muted small fw-semibold">TỔNG GIÁ TRỊ VÉ ĐÃ BÁN</div>
+            <div class="fs-3 fw-bold mt-1">@Model.TotalGross.ToString("N0") đ</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="panel mb-0 h-100">
+            <div class="text-muted small fw-semibold">ĐƠN ĐÃ THANH TOÁN</div>
+            <div class="fs-3 fw-bold mt-1">@Model.TotalOrders</div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string Money(decimal v) => v.ToString("N0") + " đ";
+}
+
+<h5>Theo tháng</h5>
+<div class="table-responsive mb-4">
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Tháng</th><th class="text-end">Đơn</th><th class="text-end">Giá trị vé</th><th class="text-end">Phí nền tảng</th></tr></thead>
+        <tbody>
+            @if (Model.ByMonth.Count == 0) { <tr><td colspan="4" class="text-muted text-center py-3">Chưa có dữ liệu.</td></tr> }
+            @foreach (var l in Model.ByMonth)
+            {
+                <tr><td>@l.Label</td><td class="text-end">@l.Orders</td><td class="text-end">@Money(l.Gross)</td><td class="text-end fw-semibold">@Money(l.Fee)</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h5>Theo Organizer</h5>
+<div class="table-responsive mb-4">
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Organizer</th><th class="text-end">Đơn</th><th class="text-end">Giá trị vé</th><th class="text-end">Phí nền tảng</th><th class="text-end">Organizer thực nhận</th></tr></thead>
+        <tbody>
+            @if (Model.ByOrganizer.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-3">Chưa có dữ liệu.</td></tr> }
+            @foreach (var l in Model.ByOrganizer)
+            {
+                <tr><td>@l.Label</td><td class="text-end">@l.Orders</td><td class="text-end">@Money(l.Gross)</td><td class="text-end fw-semibold">@Money(l.Fee)</td><td class="text-end">@Money(l.Net)</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h5>Top sự kiện theo phí (tối đa 20)</h5>
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Sự kiện</th><th>Organizer</th><th class="text-end">Đơn</th><th class="text-end">Giá trị vé</th><th class="text-end">Phí nền tảng</th></tr></thead>
+        <tbody>
+            @if (Model.ByEvent.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-3">Chưa có dữ liệu.</td></tr> }
+            @foreach (var l in Model.ByEvent)
+            {
+                <tr><td>@l.Label</td><td>@l.Sub</td><td class="text-end">@l.Orders</td><td class="text-end">@Money(l.Gross)</td><td class="text-end fw-semibold">@Money(l.Fee)</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

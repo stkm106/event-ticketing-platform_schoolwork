@@ -61,6 +61,10 @@
                             </td>
                             <td class="fw-bold">
                                 @(o.TotalAmount == 0 ? "Miễn phí" : o.TotalAmount.ToString("N0") + " đ")
+                                @if (o.PlatformFee > 0)
+                                {
+                                    <div class="small text-muted fw-normal">Phí nền tảng: @o.PlatformFee.ToString("N0") đ</div>
+                                }
                             </td>
                             <td><partial name="_OrderStatusBadge" model="o.Status" /></td>
                             <td class="pe-4 small text-muted">

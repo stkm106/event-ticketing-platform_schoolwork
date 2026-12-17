@@ -52,6 +52,13 @@
 
             <h1 class="detail-title">@Model.Title</h1>
 
+            @if (Model.Status == EventStatus.Cancelled && !string.IsNullOrEmpty(Model.RemovalReason))
+            {
+                <div class="alert alert-danger">
+                    <strong>Admin đã gỡ sự kiện:</strong> @Model.RemovalReason
+                </div>
+            }
+
             @if (Model.Status == EventStatus.Rejected && !string.IsNullOrEmpty(Model.RejectionReason))
             {
                 <div class="alert alert-danger">

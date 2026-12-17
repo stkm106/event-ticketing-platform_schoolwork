@@ -32,7 +32,7 @@ public class EventStaffService : IEventStaffService
             .Where(s => s.EventId == eventId).Select(s => s.StaffId).ToListAsync();
 
         var mine = await _db.Users.AsNoTracking()
-            .Where(u => u.Role == UserRole.Staff && u.OwnerClientId == userId)
+            .Where(u => u.Role == UserRole.Staff && u.OwnerOrganizerId == userId)
             .OrderBy(u => u.FullName)
             .Select(u => new StaffRowViewModel { Id = u.Id, FullName = u.FullName, Email = u.Email, IsActive = u.IsActive })
             .ToListAsync();
@@ -54,7 +54,7 @@ public class EventStaffService : IEventStaffService
         if (ev.Status == EventStatus.Cancelled) return (false, "Sự kiện đã hủy, không gán Staff được.");
 
         var staff = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == staffId);
-        if (staff == null || staff.Role != UserRole.Staff || staff.OwnerClientId != userId)
+        if (staff == null || staff.Role != UserRole.Staff || staff.OwnerOrganizerId != userId)
             return (false, "Chỉ gán được Staff thuộc quyền quản lý của bạn.");
         if (!staff.IsActive) return (false, "Tài khoản Staff này đang bị khóa.");
 

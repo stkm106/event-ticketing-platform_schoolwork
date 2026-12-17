@@ -33,7 +33,7 @@ public class CommunityPanelApiController : ControllerBase
         var uid = User.GetUserId()!.Value;
         if (uid == id) return BadRequest(new { message = "Bạn không thể tự theo dõi chính mình." });
 
-        var ok = await _db.Users.AnyAsync(u => u.Id == id && u.Role == UserRole.Client && u.IsActive);
+        var ok = await _db.Users.AnyAsync(u => u.Id == id && u.Role == UserRole.Organizer && u.IsActive);
         if (!ok) return NotFound();
 
         var follow = await _db.OrganizerFollows.FindAsync(uid, id);   // khóa (FollowerId, OrganizerId)

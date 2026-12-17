@@ -101,6 +101,7 @@ public class MyEventListItemViewModel
     public DateTime StartTime { get; set; }
     public EventStatus Status { get; set; }
     public string? RejectionReason { get; set; }
+    public string? RemovalReason { get; set; }
     public int Total { get; set; }
     public int Sold { get; set; }
 
@@ -145,6 +146,7 @@ public class MyEventDetailViewModel
     public DateTime EndTime { get; set; }
     public EventStatus Status { get; set; }
     public string? RejectionReason { get; set; }
+    public string? RemovalReason { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? CancelledAt { get; set; }
 

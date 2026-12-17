@@ -21,6 +21,12 @@ public class RegisterViewModel
     [Compare(nameof(Password), ErrorMessage = "Mật khẩu nhập lại không khớp")]
     [DataType(DataType.Password), Display(Name = "Nhập lại mật khẩu")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    /// <summary>"Client" (mua vé) hoặc "Organizer" (tổ chức sự kiện). Không bao giờ nhận Admin/Staff từ form.</summary>
+    [Required(ErrorMessage = "Vui lòng chọn loại tài khoản")]
+    [RegularExpression("^(Client|Organizer)$", ErrorMessage = "Loại tài khoản không hợp lệ")]
+    [Display(Name = "Loại tài khoản")]
+    public string AccountType { get; set; } = "Client";
 }
 
 public class LoginViewModel

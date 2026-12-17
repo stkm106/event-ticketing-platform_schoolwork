@@ -28,7 +28,7 @@
                 🕒 @Model.StartTime.ToString("HH:mm dd/MM/yyyy") – @Model.EndTime.ToString("HH:mm dd/MM/yyyy") · 📍 @Model.Location
             </div>
         </div>
-        <div class="btn-group" role="group">
+        <div class="report-tabs d-flex gap-2 flex-wrap align-items-center">
             <a class="btn btn-sm @(act == "Dashboard" ? "btn-brand" : "btn-outline-brand")"
                asp-action="Dashboard" asp-route-id="@Model.EventId">📊 Dashboard</a>
             <a class="btn btn-sm @(act == "Orders" ? "btn-brand" : "btn-outline-brand")"

@@ -19,21 +19,37 @@ public static class SeedData
             Role = UserRole.Admin,
             PasswordHash = PasswordHelper.Hash("Admin@123")
         };
+        // Organizer (chỉ tạo sự kiện, không mua vé)
         var c1 = new User
         {
             FullName = "Nguyễn Minh An",
-            Email = "client1@test.com",
-            Role = UserRole.Client,
-            PasswordHash = PasswordHelper.Hash("Client@123"),
+            Email = "organizer1@test.com",
+            Role = UserRole.Organizer,
+            PasswordHash = PasswordHelper.Hash("Organizer@123"),
             Bio = "Đơn vị tổ chức sự kiện âm nhạc và workshop."
         };
         var c2 = new User
         {
             FullName = "Trần Bảo Châu",
+            Email = "organizer2@test.com",
+            Role = UserRole.Organizer,
+            PasswordHash = PasswordHelper.Hash("Organizer@123"),
+            Bio = "Tổ chức triển lãm và hoạt động cộng đồng."
+        };
+        // Client (chỉ xem và mua vé)
+        var buyer1 = new User
+        {
+            FullName = "Phạm Khách Một",
+            Email = "client1@test.com",
+            Role = UserRole.Client,
+            PasswordHash = PasswordHelper.Hash("Client@123")
+        };
+        var buyer2 = new User
+        {
+            FullName = "Võ Khách Hai",
             Email = "client2@test.com",
             Role = UserRole.Client,
-            PasswordHash = PasswordHelper.Hash("Client@123"),
-            Bio = "Tổ chức triển lãm và hoạt động cộng đồng."
+            PasswordHash = PasswordHelper.Hash("Client@123")
         };
         var staff = new User
         {
@@ -41,7 +57,7 @@ public static class SeedData
             Email = "staff@test.com",
             Role = UserRole.Staff,
             PasswordHash = PasswordHelper.Hash("Staff@123"),
-            OwnerClient = c1
+            OwnerOrganizer = c1
         };
 
         var music = new Category { Name = "Âm nhạc", Slug = "am-nhac" };
@@ -49,7 +65,7 @@ public static class SeedData
         var sport = new Category { Name = "Thể thao", Slug = "the-thao" };
         var art = new Category { Name = "Nghệ thuật", Slug = "nghe-thuat" };
         var community = new Category { Name = "Cộng đồng", Slug = "cong-dong" };
-        db.AddRange(admin, c1, c2, staff, music, workshop, sport, art, community);
+        db.AddRange(admin, c1, c2, buyer1, buyer2, staff, music, workshop, sport, art, community);
 
         // ===== Sự kiện Published (hiện trên trang chủ) =====
         var e1 = Make(c1, music, "Đêm nhạc Acoustic – Sài Gòn về đêm", "acoustic", now.AddDays(2), EventStatus.Published,

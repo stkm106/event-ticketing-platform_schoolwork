@@ -27,6 +27,7 @@ public class ApplicationDbContext : DbContext
             e.HasIndex(x => x.Email).IsUnique();
             e.Property(x => x.Email).HasMaxLength(200);
             e.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+            e.HasOne(x => x.OwnerOrganizer).WithMany().HasForeignKey(x => x.OwnerOrganizerId);
         });
 
         b.Entity<Category>(e =>
@@ -51,6 +52,7 @@ public class ApplicationDbContext : DbContext
         b.Entity<Order>(e =>
         {
             e.Property(x => x.TotalAmount).HasPrecision(18, 0);
+            e.Property(x => x.PlatformFee).HasPrecision(18, 0);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.OrderCode).IsUnique();
             e.HasIndex(x => x.BuyerId).IsUnique().HasFilter("[Status] = 'PendingPayment'");

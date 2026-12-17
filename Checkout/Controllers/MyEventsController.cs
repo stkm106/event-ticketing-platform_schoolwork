@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Checkout.Controllers;
 
-[Authorize(Policy = "ClientOnly")]
+[Authorize(Policy = "OrganizerOnly")]
 public class MyEventsController : Controller
 {
     private readonly IMyEventService _svc;

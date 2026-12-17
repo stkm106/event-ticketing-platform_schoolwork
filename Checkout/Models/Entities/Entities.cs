@@ -11,11 +11,11 @@ public class User
     public string? AvatarUrl { get; set; }
     public string? Bio { get; set; }
     public UserRole Role { get; set; }
-    public int? OwnerClientId { get; set; }          // chỉ Staff: Client chủ
+    public int? OwnerOrganizerId { get; set; }       // chỉ Staff: Organizer chủ
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-    public User? OwnerClient { get; set; }
+    public User? OwnerOrganizer { get; set; }
 }
 
 public class Category
@@ -41,6 +41,7 @@ public class Event
     public string? RejectionReason { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime? CancelledAt { get; set; }
+    public string? RemovalReason { get; set; }       // lý do Admin gỡ sự kiện
 
     public User Organizer { get; set; } = null!;
     public Category Category { get; set; } = null!;
@@ -68,7 +69,8 @@ public class Order
     public int EventId { get; set; }
     public int BuyerId { get; set; }
     public string OrderCode { get; set; } = string.Empty;
-    public decimal TotalAmount { get; set; }
+    public decimal TotalAmount { get; set; }          // tổng tiền khách trả (tổng giá vé)
+    public decimal PlatformFee { get; set; }          // phí hoa hồng nền tảng (Organizer chịu), chốt lúc tạo đơn
     public OrderStatus Status { get; set; }
     public string? PaymentMethod { get; set; }
     public DateTime? PaidAt { get; set; }

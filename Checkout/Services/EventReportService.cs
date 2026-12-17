@@ -5,6 +5,7 @@ using Checkout.Models.Enums;
 using Checkout.Models.ViewModels.Reports;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Checkout.Services;
 
@@ -22,11 +23,13 @@ public class EventReportService : IEventReportService
 {
     private readonly ApplicationDbContext _db;
     private readonly IEventOwnershipService _owner;
+    private readonly PlatformOptions _platform;
 
-    public EventReportService(ApplicationDbContext db, IEventOwnershipService owner)
+    public EventReportService(ApplicationDbContext db, IEventOwnershipService owner, IOptions<PlatformOptions> platform)
     {
         _db = db;
         _owner = owner;
+        _platform = platform.Value;
     }
 
     private static EventReportHeaderViewModel ToHeader(Event ev) => new()
@@ -62,6 +65,7 @@ public class EventReportService : IEventReportService
                 BuyerEmail = o.Buyer.Email,
                 TicketCount = o.Items.Sum(i => i.Quantity),
                 TotalAmount = o.TotalAmount,
+                PlatformFee = o.Status == OrderStatus.Paid ? o.PlatformFee : 0,
                 Status = o.Status,
                 PaymentMethod = o.PaymentMethod,
                 CreatedAt = o.CreatedAt,
@@ -190,6 +194,7 @@ public class EventReportService : IEventReportService
             {
                 o.BuyerId,
                 o.TotalAmount,
+                o.PlatformFee,
                 o.PaidAt,
                 o.CreatedAt,
                 TicketCount = o.Items.Sum(i => i.Quantity)
@@ -197,6 +202,7 @@ public class EventReportService : IEventReportService
             .ToListAsync();
 
         var totalRevenue = paidOrders.Sum(o => o.TotalAmount);
+        var platformFee = paidOrders.Sum(o => o.PlatformFee);
         var totalOrdersPaid = paidOrders.Count;
         var totalTicketsSold = paidOrders.Sum(o => o.TicketCount);
         var totalTicketsIssued = ev.TicketTypes.Sum(t => t.TotalQuantity);
@@ -281,6 +287,9 @@ public class EventReportService : IEventReportService
         return new EventStatsDto
         {
             TotalRevenue = totalRevenue,
+            PlatformFee = platformFee,
+            NetRevenue = totalRevenue - platformFee,
+            CommissionRate = _platform.CommissionRate,
             TotalTicketsSold = totalTicketsSold,
             TotalTicketsIssued = totalTicketsIssued,
             TotalOrdersPaid = totalOrdersPaid,
@@ -314,6 +323,7 @@ public class EventReportService : IEventReportService
                 BuyerEmail = o.Buyer.Email,
                 TicketCount = o.Items.Sum(i => i.Quantity),
                 o.TotalAmount,
+                o.PlatformFee,
                 o.Status,
                 o.PaymentMethod,
                 o.CreatedAt,
@@ -336,12 +346,19 @@ public class EventReportService : IEventReportService
         ws1.Cell(3, 2).Value = $"{ev.StartTime:HH:mm dd/MM/yyyy} - {ev.EndTime:HH:mm dd/MM/yyyy}";
         ws1.Cell(4, 1).Value = "Địa điểm:";
         ws1.Cell(4, 2).Value = ev.Location;
-        ws1.Cell(5, 1).Value = "Tổng doanh thu (đã thanh toán):";
+        ws1.Cell(5, 1).Value = "Tổng doanh thu gộp (đã thanh toán):";
         ws1.Cell(5, 2).Value = stats.TotalRevenue;
         ws1.Cell(5, 2).Style.NumberFormat.Format = "#,##0";
         ws1.Cell(5, 2).Style.Font.Bold = true;
+        ws1.Cell(6, 1).Value = $"Phí nền tảng ({stats.CommissionRate:P0}):";
+        ws1.Cell(6, 2).Value = stats.PlatformFee;
+        ws1.Cell(6, 2).Style.NumberFormat.Format = "#,##0";
+        ws1.Cell(7, 1).Value = "Thực nhận (sau phí):";
+        ws1.Cell(7, 2).Value = stats.NetRevenue;
+        ws1.Cell(7, 2).Style.NumberFormat.Format = "#,##0";
+        ws1.Cell(7, 2).Style.Font.Bold = true;
 
-        var headerRow1 = 7;
+        var headerRow1 = 9;
         string[] h1 = { "STT", "Loại vé", "Giá vé (VNĐ)", "Tổng phát hành", "Đã bán", "Còn lại", "Doanh thu (VNĐ)" };
         for (var c = 0; c < h1.Length; c++)
         {
@@ -368,7 +385,7 @@ public class EventReportService : IEventReportService
 
         // Sheet 2: Danh sách đơn hàng
         var ws2 = wb.Worksheets.Add("DanhSachDonHang");
-        string[] h2 = { "STT", "Mã đơn", "Người mua", "Email", "Chi tiết vé", "Số lượng vé", "Tổng tiền (VNĐ)", "Trạng thái", "Ngày tạo", "Ngày thanh toán" };
+        string[] h2 = { "STT", "Mã đơn", "Người mua", "Email", "Chi tiết vé", "Số lượng vé", "Tổng tiền (VNĐ)", "Phí nền tảng (VNĐ)", "Trạng thái", "Ngày tạo", "Ngày thanh toán" };
         for (var c = 0; c < h2.Length; c++)
         {
             var cell = ws2.Cell(1, c + 1);
@@ -388,15 +405,17 @@ public class EventReportService : IEventReportService
             ws2.Cell(r, 6).Value = o.TicketCount;
             ws2.Cell(r, 7).Value = o.TotalAmount;
             ws2.Cell(r, 7).Style.NumberFormat.Format = "#,##0";
-            ws2.Cell(r, 8).Value = o.Status switch
+            ws2.Cell(r, 8).Value = o.Status == OrderStatus.Paid ? o.PlatformFee : 0;
+            ws2.Cell(r, 8).Style.NumberFormat.Format = "#,##0";
+            ws2.Cell(r, 9).Value = o.Status switch
             {
                 OrderStatus.Paid => "Đã thanh toán",
                 OrderStatus.PendingPayment => "Chờ thanh toán",
                 OrderStatus.Expired => "Hết hạn",
                 _ => "Đã hủy"
             };
-            ws2.Cell(r, 9).Value = o.CreatedAt.ToString("dd/MM/yyyy HH:mm");
-            ws2.Cell(r, 10).Value = o.PaidAt?.ToString("dd/MM/yyyy HH:mm") ?? "";
+            ws2.Cell(r, 10).Value = o.CreatedAt.ToString("dd/MM/yyyy HH:mm");
+            ws2.Cell(r, 11).Value = o.PaidAt?.ToString("dd/MM/yyyy HH:mm") ?? "";
         }
         ws2.Columns().AdjustToContents();
 
