@@ -15,11 +15,18 @@
     {
         "Admin" => "Quản trị viên",
         "Staff" => "Nhân viên soát vé",
+        "Organizer" => "Nhà tổ chức",
+        "Client" => "Khách hàng",
         _ => "Thành viên"
     };
 
     var ctl = (ViewContext.RouteData.Values["controller"] as string) ?? "";
     var act = (ViewContext.RouteData.Values["action"] as string) ?? "";
+    var area = (ViewContext.RouteData.Values["area"] as string) ?? "";
+    string ActAdmin(string c, string? a = null) =>
+        string.Equals(area, "Admin", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(ctl, c, StringComparison.OrdinalIgnoreCase)
+        && (a == null || string.Equals(act, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
     string Act(params string[] c) => c.Any(x => string.Equals(x, ctl, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
     var isStaffPage = string.Equals(ctl, "MyEvents", StringComparison.OrdinalIgnoreCase)
                       && string.Equals(act, "Staff", StringComparison.OrdinalIgnoreCase);
@@ -83,14 +90,20 @@
                         </a>
                     }
 
-                    @* Client *@
+                    @* Client: chỉ xem và mua vé *@
                     @if (role == "Client")
                     {
                         <div class="side-label">Của tôi</div>
                         <a class="@Act("MyTickets", "Checkout")" href="/MyTickets/Orders">🎫 Vé của tôi</a>
-                        <a class="@(isMyEventsActive ? "active" : "")" href="/MyEvents">📅 Sự kiện</a>
-                        <a class="@(isStaffPage ? "active" : "")" href="/MyEvents/Staff">👥 Quản lý Staff</a>
                         <a class="@Act("Favorites")" href="/Favorites">❤️ Yêu thích</a>
+                    }
+
+                    @* Organizer: tạo sự kiện, quản lý Staff *@
+                    @if (role == "Organizer")
+                    {
+                        <div class="side-label">Tổ chức</div>
+                        <a class="@(isMyEventsActive ? "active" : "")" href="/MyEvents">📅 Sự kiện của tôi</a>
+                        <a class="@(isStaffPage ? "active" : "")" href="/MyEvents/Staff">👥 Quản lý Staff</a>
                     }
 
                     @* Admin *@
@@ -98,9 +111,24 @@
                     {
                         <div class="side-label">Quản trị</div>
 
-                        <a class="@ActAdmin("Events")"
+                        <a class="@ActAdmin("Events", "Pending")"
                            href="/Admin/Events/Pending">
                             ✅ Duyệt sự kiện
+                        </a>
+
+                        <a class="@ActAdmin("Events", "All")"
+                           href="/Admin/Events/All">
+                            📋 Tất cả sự kiện
+                        </a>
+
+                        <a class="@ActAdmin("Comments")"
+                           href="/Admin/Comments">
+                            💬 Kiểm duyệt bình luận
+                        </a>
+
+                        <a class="@ActAdmin("Revenue")"
+                           href="/Admin/Revenue">
+                            💰 Doanh thu nền tảng
                         </a>
 
                         <a class="@ActAdmin("Users")"
@@ -193,7 +221,7 @@
                             Đăng ký
                         </a>
                     }
-                    else if (role == "Client")
+                    else if (role == "Organizer")
                     {
                         <a class="btn btn-sm btn-brand"
                            href="/MyEvents/Create">

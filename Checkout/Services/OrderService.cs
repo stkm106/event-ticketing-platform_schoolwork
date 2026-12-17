@@ -31,12 +31,13 @@ public class OrderService : IOrderService
     private readonly IEmailService _email;
     private readonly IWaitingListService _waiting;
     private readonly BookingOptions _opt;
+    private readonly PlatformOptions _platform;
     private readonly ILogger<OrderService> _log;
 
     public OrderService(ApplicationDbContext db, IEmailService email, IWaitingListService waiting,
-                        IOptions<BookingOptions> opt, ILogger<OrderService> log)
+                        IOptions<BookingOptions> opt, IOptions<PlatformOptions> platform, ILogger<OrderService> log)
     {
-        _db = db; _email = email; _waiting = waiting; _opt = opt.Value; _log = log;
+        _db = db; _email = email; _waiting = waiting; _opt = opt.Value; _platform = platform.Value; _log = log;
     }
 
     // ============ GIỮ CHỖ ============
@@ -77,6 +78,7 @@ public class OrderService : IOrderService
             BuyerId = buyerId,
             OrderCode = "ORD-" + Guid.NewGuid().ToString("N")[..10].ToUpper(),
             TotalAmount = total,
+            PlatformFee = _platform.Calculate(total),   // chốt phí tại thời điểm đặt, đổi tỷ lệ sau này không ảnh hưởng đơn cũ
             Status = isFree ? OrderStatus.Paid : OrderStatus.PendingPayment,
             PaymentMethod = isFree ? "Free" : null,
             PaidAt = isFree ? now : null,

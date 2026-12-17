@@ -74,21 +74,21 @@ public class UsersController : Controller
 
     [HttpGet]
     public async Task<IActionResult> CreateStaff() =>
-        View(await FillClientsAsync(new CreateStaffViewModel()));
+        View(await FillOrganizersAsync(new CreateStaffViewModel()));
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateStaff(CreateStaffViewModel m)
     {
         var owner = await _db.Users.AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == m.OwnerClientId && u.Role == UserRole.Client && u.IsActive);
+            .FirstOrDefaultAsync(u => u.Id == m.OwnerOrganizerId && u.Role == UserRole.Organizer && u.IsActive);
         if (owner == null)
-            ModelState.AddModelError(nameof(m.OwnerClientId), "Vui lòng chọn Client chủ hợp lệ.");
+            ModelState.AddModelError(nameof(m.OwnerOrganizerId), "Vui lòng chọn Organizer chủ hợp lệ.");
 
         var email = (m.Email ?? "").Trim().ToLowerInvariant();
         if (email.Length > 0 && await _db.Users.AnyAsync(u => u.Email == email))
             ModelState.AddModelError(nameof(m.Email), "Email này đã được sử dụng.");
 
-        if (!ModelState.IsValid) return View(await FillClientsAsync(m));
+        if (!ModelState.IsValid) return View(await FillOrganizersAsync(m));
 
         _db.Users.Add(new User
         {
@@ -96,18 +96,18 @@ public class UsersController : Controller
             Email = email,
             PasswordHash = PasswordHelper.Hash(m.Password),
             Role = UserRole.Staff,
-            OwnerClientId = m.OwnerClientId
+            OwnerOrganizerId = m.OwnerOrganizerId
         });
         await _db.SaveChangesAsync();
 
-        TempData["Success"] = $"Đã tạo Staff {email} cho Client {owner!.FullName}.";
+        TempData["Success"] = $"Đã tạo Staff {email} cho Organizer {owner!.FullName}.";
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task<CreateStaffViewModel> FillClientsAsync(CreateStaffViewModel m)
+    private async Task<CreateStaffViewModel> FillOrganizersAsync(CreateStaffViewModel m)
     {
-        m.Clients = await _db.Users.AsNoTracking()
-            .Where(u => u.Role == UserRole.Client && u.IsActive)
+        m.Organizers = await _db.Users.AsNoTracking()
+            .Where(u => u.Role == UserRole.Organizer && u.IsActive)
             .OrderBy(u => u.FullName)
             .Select(u => new UserRowViewModel { Id = u.Id, FullName = u.FullName, Email = u.Email })
             .ToListAsync();

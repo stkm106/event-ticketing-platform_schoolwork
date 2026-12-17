@@ -38,7 +38,7 @@ namespace Checkout.Migrations
                     AvatarUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Bio = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Role = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    OwnerClientId = table.Column<int>(type: "int", nullable: true),
+                    OwnerOrganizerId = table.Column<int>(type: "int", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -46,8 +46,8 @@ namespace Checkout.Migrations
                 {
                     table.PrimaryKey("PK_Users", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Users_Users_OwnerClientId",
-                        column: x => x.OwnerClientId,
+                        name: "FK_Users_Users_OwnerOrganizerId",
+                        column: x => x.OwnerOrganizerId,
                         principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
@@ -70,7 +70,8 @@ namespace Checkout.Migrations
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     RejectionReason = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CancelledAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    CancelledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    RemovalReason = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -204,6 +205,7 @@ namespace Checkout.Migrations
                     BuyerId = table.Column<int>(type: "int", nullable: false),
                     OrderCode = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     TotalAmount = table.Column<decimal>(type: "decimal(18,0)", precision: 18, scale: 0, nullable: false),
+                    PlatformFee = table.Column<decimal>(type: "decimal(18,0)", precision: 18, scale: 0, nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     PaymentMethod = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     PaidAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -455,9 +457,9 @@ namespace Checkout.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_OwnerClientId",
+                name: "IX_Users_OwnerOrganizerId",
                 table: "Users",
-                column: "OwnerClientId");
+                column: "OwnerOrganizerId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_WaitingLists_EventId",

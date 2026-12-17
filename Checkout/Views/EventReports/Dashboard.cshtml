@@ -10,11 +10,13 @@
 <div class="row g-3 mb-3">
     <div class="col-sm-6 col-xl-3">
         <div class="panel mb-0 h-100">
-            <div class="text-muted small fw-semibold">TỔNG DOANH THU</div>
+            <div class="text-muted small fw-semibold">DOANH THU GỘP</div>
             <div class="fs-3 fw-bold mt-1" style="color: var(--brand2);">
                 @s.TotalRevenue.ToString("N0") đ
             </div>
             <div class="small text-muted mt-1">@s.TotalOrdersPaid đơn đã thanh toán</div>
+            <div class="small text-muted">Phí nền tảng (@s.CommissionRate.ToString("P0")): −@s.PlatformFee.ToString("N0") đ</div>
+            <div class="small fw-semibold text-success">Thực nhận: @s.NetRevenue.ToString("N0") đ</div>
         </div>
     </div>
     <div class="col-sm-6 col-xl-3">

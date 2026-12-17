@@ -6,7 +6,7 @@ namespace Checkout.Controllers.Api;
 
 [ApiController]
 [Route("api/events")]
-[Authorize(Policy = "ClientOnly")]
+[Authorize(Policy = "OrganizerOnly")]
 public class EventStatsApiController : ControllerBase
 {
     private readonly IEventReportService _reports;

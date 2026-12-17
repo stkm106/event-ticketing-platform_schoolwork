@@ -1,0 +1,103 @@
+﻿@model Checkout.Models.Common.PagedResult<Checkout.Areas.Admin.Models.AdminEventRowViewModel>
+@using Checkout.Models.Enums
+@{
+    ViewData["Title"] = "Tất cả sự kiện";
+    string? q = ViewBag.Q;
+    EventStatus? status = ViewBag.Status;
+}
+
+<h2 class="page-title">Tất cả sự kiện</h2>
+
+<form class="d-flex flex-wrap gap-2 mb-3" method="get" asp-action="All">
+    <input class="form-control" style="width:350px;max-width:100%" name="q" value="@q" placeholder="Tìm theo tên sự kiện hoặc nhà tổ chức..." />
+    <select class="form-select" style="width:170px;max-width:100%" name="status">
+        <option value="">Mọi trạng thái</option>
+        @foreach (EventStatus s in Enum.GetValues(typeof(EventStatus)))
+        {
+            <option value="@s" selected="@(status == s)">@s</option>
+        }
+    </select>
+    <button class="btn btn-brand" type="submit">Lọc</button>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center" asp-action="All">Đặt lại</a>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Sự kiện</th>
+                <th>Nhà tổ chức</th>
+                <th>Trạng thái</th>
+                <th>Bắt đầu</th>
+                <th class="text-end">Đơn đã TT</th>
+                <th class="text-end">Doanh thu gộp</th>
+                <th class="text-end">Phí nền tảng</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="9" class="text-center text-muted py-4">Không có sự kiện nào.</td></tr>
+            }
+            @foreach (var e in Model.Items)
+            {
+                <tr>
+                    <td>@e.Id</td>
+                    <td>
+                        <div class="fw-semibold">@e.Title</div>
+                        <div class="small text-muted">@e.CategoryName</div>
+                        @if (e.Status == EventStatus.Cancelled && !string.IsNullOrEmpty(e.RemovalReason))
+                        {
+                            <div class="small text-danger">Đã gỡ: @e.RemovalReason</div>
+                        }
+                    </td>
+                    <td>@e.OrganizerName</td>
+                    <td><partial name="_EventStatusBadge" model="e.Status" /></td>
+                    <td>@e.StartTime.ToString("HH:mm dd/MM/yyyy")</td>
+                    <td class="text-end">@e.PaidOrders</td>
+                    <td class="text-end">@e.Gross.ToString("N0") đ</td>
+                    <td class="text-end">@e.Fee.ToString("N0") đ</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-start justify-content-end gap-2">
+                        @if (e.Status == EventStatus.Published)
+                        {
+                            <a class="btn btn-outline-secondary icon-btn" href="/Events/Details/@e.Id" target="_blank"
+                               title="Xem trang sự kiện" aria-label="Xem trang sự kiện">👁</a>
+                        }
+                        @if (e.Status != EventStatus.Cancelled)
+                        {
+                            <details class="text-start">
+                                <summary class="btn btn-outline-danger icon-btn" title="Gỡ sự kiện" aria-label="Gỡ sự kiện">🗑</summary>
+                                <form method="post" asp-action="Remove" asp-route-id="@e.Id" class="mt-2 p-2 border rounded bg-white" style="min-width:260px">
+                                    <input type="hidden" name="q" value="@q" />
+                                    <input type="hidden" name="status" value="@status" />
+                                    <input type="hidden" name="page" value="@Model.Page" />
+                                    <textarea name="reason" class="form-control mb-2" rows="2" maxlength="500" placeholder="Lý do gỡ (bắt buộc)" required></textarea>
+                                    <div class="small text-muted mb-2">Sự kiện chuyển sang Đã hủy, mọi đơn bị hủy và người mua nhận email.</div>
+                                    <button type="submit" class="btn btn-sm btn-danger">Xác nhận gỡ</button>
+                                </form>
+                            </details>
+                        }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Phân trang sự kiện">
+        <ul class="pagination justify-content-center">
+            @for (int p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="All" asp-route-q="@q" asp-route-status="@status" asp-route-page="@p">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

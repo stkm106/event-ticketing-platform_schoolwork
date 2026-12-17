@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# SQLite tạm của từng máy, không commit
+*.db
+*.db-shm
+*.db-wal

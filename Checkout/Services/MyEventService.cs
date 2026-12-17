@@ -78,6 +78,7 @@ public class MyEventService : IMyEventService
                 StartTime = e.StartTime,
                 Status = e.Status,
                 RejectionReason = e.RejectionReason,
+                RemovalReason = e.RemovalReason,
                 Total = e.TicketTypes.Sum(t => t.TotalQuantity),
                 Sold = e.TicketTypes.Sum(t => t.TotalQuantity - t.AvailableQuantity)
             })
@@ -100,6 +101,7 @@ public class MyEventService : IMyEventService
                 EndTime = e.EndTime,
                 Status = e.Status,
                 RejectionReason = e.RejectionReason,
+                RemovalReason = e.RemovalReason,
                 CreatedAt = e.CreatedAt,
                 CancelledAt = e.CancelledAt,
                 TicketTypes = e.TicketTypes.OrderBy(t => t.Id).Select(t => new MyEventTicketTypeDetailViewModel
@@ -130,7 +132,7 @@ public class MyEventService : IMyEventService
 
         var assignedIds = vm.AssignedStaff.Select(s => s.StaffId).ToHashSet();
         vm.AvailableStaff = await _db.Users.AsNoTracking()
-            .Where(u => u.Role == UserRole.Staff && u.OwnerClientId == userId && u.IsActive && !assignedIds.Contains(u.Id))
+            .Where(u => u.Role == UserRole.Staff && u.OwnerOrganizerId == userId && u.IsActive && !assignedIds.Contains(u.Id))
             .OrderBy(u => u.FullName)
             .Select(u => new EventStaffItemViewModel
             {
@@ -272,7 +274,7 @@ public class MyEventService : IMyEventService
             return new(false, Error: "Không thể phân công nhân viên cho sự kiện đã hủy.");
 
         var staff = await _db.Users.AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == staffId && u.Role == UserRole.Staff && u.OwnerClientId == userId);
+            .FirstOrDefaultAsync(u => u.Id == staffId && u.Role == UserRole.Staff && u.OwnerOrganizerId == userId);
         if (staff == null)
             return new(false, Error: "Nhân viên không hợp lệ hoặc không thuộc quyền quản lý của bạn.");
         if (!staff.IsActive)
@@ -308,7 +310,7 @@ public class MyEventService : IMyEventService
     public async Task<StaffManagementViewModel> GetStaffManagementAsync(int userId, string? keyword, int? eventId)
     {
         var q = _db.Users.AsNoTracking()
-            .Where(u => u.Role == UserRole.Staff && u.OwnerClientId == userId);
+            .Where(u => u.Role == UserRole.Staff && u.OwnerOrganizerId == userId);
 
         if (!string.IsNullOrWhiteSpace(keyword))
         {
@@ -366,7 +368,7 @@ public class MyEventService : IMyEventService
             Email = vm.Email.Trim(),
             PasswordHash = PasswordHelper.Hash(vm.Password),
             Role = UserRole.Staff,
-            OwnerClientId = userId,
+            OwnerOrganizerId = userId,
             IsActive = true,
             CreatedAt = DateTime.Now
         };
@@ -395,7 +397,7 @@ public class MyEventService : IMyEventService
     public async Task<EventActionResult> ToggleStaffActiveAsync(int userId, int staffId)
     {
         var staff = await _db.Users
-            .FirstOrDefaultAsync(u => u.Id == staffId && u.Role == UserRole.Staff && u.OwnerClientId == userId);
+            .FirstOrDefaultAsync(u => u.Id == staffId && u.Role == UserRole.Staff && u.OwnerOrganizerId == userId);
         if (staff == null) return new(false, Forbidden: true);
 
         staff.IsActive = !staff.IsActive;

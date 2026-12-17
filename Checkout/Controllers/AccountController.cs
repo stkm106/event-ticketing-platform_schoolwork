@@ -41,7 +41,8 @@ public class AccountController : Controller
             FullName = m.FullName.Trim(),
             Email = email,
             PasswordHash = PasswordHelper.Hash(m.Password),
-            Role = UserRole.Client // đăng ký tự do luôn là Client
+            // Chỉ cho tự đăng ký Client hoặc Organizer (Admin do seed, Staff do Organizer/Admin tạo)
+            Role = m.AccountType == "Organizer" ? UserRole.Organizer : UserRole.Client
         };
 
         _db.Users.Add(user);
@@ -57,7 +58,7 @@ public class AccountController : Controller
 
         await AuthHelper.SignInAsync(HttpContext, user, false);
         TempData["Success"] = "Chào mừng bạn đến với Ticketly!";
-        return Redirect("/");
+        return Redirect(AuthHelper.HomeFor(user.Role));
     }
 
     [HttpGet]

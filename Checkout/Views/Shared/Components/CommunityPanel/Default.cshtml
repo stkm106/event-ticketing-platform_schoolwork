@@ -78,7 +78,11 @@
     }
     else if (!Model.IsAuthenticated)
     {
-        <p class="text-muted"><a href="@login">Đăng nhập</a> bằng tài khoản Client để bình luận.</p>
+        <p class="text-muted"><a href="@login">Đăng nhập</a> bằng tài khoản Khách hàng để bình luận.</p>
+    }
+    else
+    {
+        <p class="text-muted small">Chỉ tài khoản Khách hàng mới bình luận được.</p>
     }
 
     <div id="cp-list">

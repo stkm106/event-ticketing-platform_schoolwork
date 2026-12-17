@@ -27,6 +27,7 @@ public class OrderReportRowViewModel
     public string BuyerEmail { get; set; } = string.Empty;
     public int TicketCount { get; set; }
     public decimal TotalAmount { get; set; }
+    public decimal PlatformFee { get; set; }
     public OrderStatus Status { get; set; }
     public string? PaymentMethod { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -87,7 +88,10 @@ public class TicketTypeBreakdownDto
 public class EventStatsDto
 {
     // KPI tổng quan
-    public decimal TotalRevenue { get; set; }
+    public decimal TotalRevenue { get; set; }          // doanh thu gộp (tổng tiền vé đã thanh toán)
+    public decimal PlatformFee { get; set; }           // phí hoa hồng nền tảng
+    public decimal NetRevenue { get; set; }            // Organizer thực nhận = gộp - phí
+    public decimal CommissionRate { get; set; }        // chỉ để hiển thị (vd 0.08)
     public int TotalTicketsSold { get; set; }
     public int TotalTicketsIssued { get; set; }
     public int TotalOrdersPaid { get; set; }

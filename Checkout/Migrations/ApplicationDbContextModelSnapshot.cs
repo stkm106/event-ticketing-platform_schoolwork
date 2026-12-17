@@ -47,7 +47,7 @@ namespace Checkout.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.Event", b =>
@@ -87,6 +87,9 @@ namespace Checkout.Migrations
                     b.Property<string>("RejectionReason")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RemovalReason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("datetime2");
 
@@ -107,7 +110,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("Status", "StartTime");
 
-                    b.ToTable("Events", (string)null);
+                    b.ToTable("Events");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.EventComment", b =>
@@ -140,7 +143,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("EventComments", (string)null);
+                    b.ToTable("EventComments");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.EventLike", b =>
@@ -158,7 +161,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.ToTable("EventLikes", (string)null);
+                    b.ToTable("EventLikes");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.EventStaff", b =>
@@ -176,7 +179,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("StaffId");
 
-                    b.ToTable("EventStaff", (string)null);
+                    b.ToTable("EventStaff");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.Order", b =>
@@ -212,6 +215,10 @@ namespace Checkout.Migrations
                     b.Property<string>("PaymentMethod")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("PlatformFee")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
                     b.Property<DateTime?>("ReminderSentAt")
                         .HasColumnType("datetime2");
 
@@ -237,7 +244,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("Status", "ExpiresAt");
 
-                    b.ToTable("Orders", (string)null);
+                    b.ToTable("Orders");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.OrderItem", b =>
@@ -267,7 +274,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("TicketTypeId");
 
-                    b.ToTable("OrderItems", (string)null);
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.OrganizerFollow", b =>
@@ -285,7 +292,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("OrganizerFollows", null, t =>
+                    b.ToTable("OrganizerFollows", t =>
                         {
                             t.HasCheckConstraint("CK_OrganizerFollows_NotSelf", "[FollowerId] <> [OrganizerId]");
                         });
@@ -329,7 +336,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("TicketTypeId");
 
-                    b.ToTable("Tickets", (string)null);
+                    b.ToTable("Tickets");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.TicketType", b =>
@@ -367,7 +374,7 @@ namespace Checkout.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.ToTable("TicketTypes", null, t =>
+                    b.ToTable("TicketTypes", t =>
                         {
                             t.HasCheckConstraint("CK_TicketTypes_Stock", "[AvailableQuantity] >= 0 AND [AvailableQuantity] <= [TotalQuantity]");
                         });
@@ -402,7 +409,7 @@ namespace Checkout.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("OwnerClientId")
+                    b.Property<int?>("OwnerOrganizerId")
                         .HasColumnType("int");
 
                     b.Property<string>("PasswordHash")
@@ -419,9 +426,9 @@ namespace Checkout.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("OwnerClientId");
+                    b.HasIndex("OwnerOrganizerId");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.WaitingList", b =>
@@ -456,7 +463,7 @@ namespace Checkout.Migrations
                     b.HasIndex("TicketTypeId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("WaitingLists", (string)null);
+                    b.ToTable("WaitingLists");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.Event", b =>
@@ -624,12 +631,12 @@ namespace Checkout.Migrations
 
             modelBuilder.Entity("Checkout.Models.Entities.User", b =>
                 {
-                    b.HasOne("Checkout.Models.Entities.User", "OwnerClient")
+                    b.HasOne("Checkout.Models.Entities.User", "OwnerOrganizer")
                         .WithMany()
-                        .HasForeignKey("OwnerClientId")
+                        .HasForeignKey("OwnerOrganizerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("OwnerClient");
+                    b.Navigation("OwnerOrganizer");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.WaitingList", b =>

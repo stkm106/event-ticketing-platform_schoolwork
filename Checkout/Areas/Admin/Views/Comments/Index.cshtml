@@ -1,0 +1,98 @@
+﻿@model Checkout.Models.Common.PagedResult<Checkout.Areas.Admin.Models.AdminCommentRowViewModel>
+@{
+    ViewData["Title"] = "Kiểm duyệt bình luận";
+    string? q = ViewBag.Q;
+    string? state = ViewBag.State;
+}
+
+<h2 class="page-title">Kiểm duyệt bình luận</h2>
+
+<form class="d-flex flex-wrap gap-2 mb-3" method="get" asp-action="Index">
+    <input class="form-control" style="width:350px;max-width:100%" name="q" value="@q" placeholder="Tìm theo nội dung, người viết, sự kiện..." />
+    <select class="form-select" style="width:170px;max-width:100%" name="state">
+        <option value="">Tất cả</option>
+        <option value="visible" selected="@(state == "visible")">Đang hiển thị</option>
+        <option value="hidden" selected="@(state == "hidden")">Đã ẩn</option>
+    </select>
+    <button class="btn btn-brand" type="submit">Lọc</button>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center" asp-action="Index">Đặt lại</a>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Người viết</th>
+                <th>Sự kiện</th>
+                <th style="min-width:260px">Nội dung</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Không có bình luận nào.</td></tr>
+            }
+            @foreach (var c in Model.Items)
+            {
+                <tr>
+                    <td>@c.Id</td>
+                    <td>
+                        <div class="fw-semibold">@c.UserName</div>
+                        <div class="small text-muted">@c.UserEmail</div>
+                    </td>
+                    <td><a href="/Events/Details/@c.EventId" target="_blank">@c.EventTitle</a></td>
+                    <td style="white-space:pre-line">@c.Content</td>
+                    <td>@c.CreatedAt.ToString("HH:mm dd/MM/yyyy")</td>
+                    <td>
+                        @if (c.IsHidden)
+                        {
+                            <span class="badge bg-secondary">Đã ẩn</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Hiển thị</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <form class="d-inline" method="post" asp-action="SetHidden" asp-route-id="@c.Id">
+                            <input type="hidden" name="hidden" value="@(c.IsHidden ? "false" : "true")" />
+                            <input type="hidden" name="q" value="@q" />
+                            <input type="hidden" name="state" value="@state" />
+                            <input type="hidden" name="page" value="@Model.Page" />
+                            <button type="submit" class="btn icon-btn @(c.IsHidden ? "btn-outline-success" : "btn-outline-secondary")"
+                                    title="@(c.IsHidden ? "Hiện lại bình luận" : "Ẩn bình luận")"
+                                    aria-label="@(c.IsHidden ? "Hiện lại bình luận" : "Ẩn bình luận")">
+                                @if (c.IsHidden) { <span>👁</span> } else { <span class="icon-eye-off">👁</span> }
+                            </button>
+                        </form>
+                        <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@c.Id"
+                              onsubmit="return confirm('Xóa hẳn bình luận này?');">
+                            <input type="hidden" name="q" value="@q" />
+                            <input type="hidden" name="state" value="@state" />
+                            <input type="hidden" name="page" value="@Model.Page" />
+                            <button type="submit" class="btn btn-outline-danger icon-btn" title="Xóa bình luận" aria-label="Xóa bình luận">🗑</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Phân trang bình luận">
+        <ul class="pagination justify-content-center">
+            @for (int p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-q="@q" asp-route-state="@state" asp-route-page="@p">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

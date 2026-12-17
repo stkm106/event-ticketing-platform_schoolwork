@@ -63,6 +63,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
+    o.AddPolicy("OrganizerOnly", p => p.RequireRole("Organizer"));
     o.AddPolicy("ClientOnly", p => p.RequireRole("Client"));
     o.AddPolicy("StaffOnly", p => p.RequireRole("Staff"));
 });

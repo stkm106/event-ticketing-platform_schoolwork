@@ -55,6 +55,13 @@ else
                     · 🎫 @ev.Sold / @ev.Total vé đã bán
                 </div>
 
+                @if (ev.Status == EventStatus.Cancelled && !string.IsNullOrEmpty(ev.RemovalReason))
+                {
+                    <div class="alert alert-danger py-2 mt-2 mb-0 small">
+                        <strong>Admin đã gỡ sự kiện:</strong> @ev.RemovalReason
+                    </div>
+                }
+
                 @if (ev.Status == EventStatus.Rejected &&
                      !string.IsNullOrEmpty(ev.RejectionReason))
                 {

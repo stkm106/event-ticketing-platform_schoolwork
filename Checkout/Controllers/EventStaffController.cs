@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Checkout.Controllers;
 
-[Authorize(Roles = "Client")]
+[Authorize(Policy = "OrganizerOnly")]
 [Route("MyEvents/{id:int}/Staff")]
 public class EventStaffController : Controller
 {

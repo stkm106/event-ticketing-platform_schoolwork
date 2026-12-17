@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Checkout.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261129084206_InitialCreate")]
+    [Migration("20261217120325_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -88,6 +88,9 @@ namespace Checkout.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("RejectionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RemovalReason")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("StartTime")
@@ -214,6 +217,10 @@ namespace Checkout.Migrations
 
                     b.Property<string>("PaymentMethod")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("PlatformFee")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
 
                     b.Property<DateTime?>("ReminderSentAt")
                         .HasColumnType("datetime2");
@@ -405,7 +412,7 @@ namespace Checkout.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("OwnerClientId")
+                    b.Property<int?>("OwnerOrganizerId")
                         .HasColumnType("int");
 
                     b.Property<string>("PasswordHash")
@@ -422,7 +429,7 @@ namespace Checkout.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("OwnerClientId");
+                    b.HasIndex("OwnerOrganizerId");
 
                     b.ToTable("Users");
                 });
@@ -627,12 +634,12 @@ namespace Checkout.Migrations
 
             modelBuilder.Entity("Checkout.Models.Entities.User", b =>
                 {
-                    b.HasOne("Checkout.Models.Entities.User", "OwnerClient")
+                    b.HasOne("Checkout.Models.Entities.User", "OwnerOrganizer")
                         .WithMany()
-                        .HasForeignKey("OwnerClientId")
+                        .HasForeignKey("OwnerOrganizerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("OwnerClient");
+                    b.Navigation("OwnerOrganizer");
                 });
 
             modelBuilder.Entity("Checkout.Models.Entities.WaitingList", b =>

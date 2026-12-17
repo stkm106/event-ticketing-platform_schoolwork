@@ -8,6 +8,7 @@ public static class CheckoutModuleExtensions
     public static IServiceCollection AddCheckoutModule(this IServiceCollection services, IConfiguration config)
     {
         services.Configure<BookingOptions>(config.GetSection(BookingOptions.Section));
+        services.Configure<PlatformOptions>(config.GetSection(PlatformOptions.Section));
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IEventService, EventService>();
         services.AddHostedService<ReservationExpiryService>();
