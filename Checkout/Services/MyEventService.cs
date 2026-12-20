@@ -365,7 +365,7 @@ public class MyEventService : IMyEventService
         var staff = new User
         {
             FullName = vm.FullName.Trim(),
-            Email = vm.Email.Trim(),
+            Email = emailNorm,
             PasswordHash = PasswordHelper.Hash(vm.Password),
             Role = UserRole.Staff,
             OwnerOrganizerId = userId,

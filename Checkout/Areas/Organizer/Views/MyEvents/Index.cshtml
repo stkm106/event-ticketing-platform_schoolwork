@@ -12,11 +12,11 @@
 </div>
 
 <div class="mb-3">
-    <a class="chip @(cur == null ? "chip-on" : "")" href="/MyEvents">Tất cả</a>
+    <a class="chip @(cur == null ? "chip-on" : "")" href="/Organizer/MyEvents">Tất cả</a>
 
     @foreach (var s in Enum.GetValues<EventStatus>())
     {
-        <a class="chip @(cur == s ? "chip-on" : "")" href="/MyEvents?status=@s">
+        <a class="chip @(cur == s ? "chip-on" : "")" href="/Organizer/MyEvents?status=@s">
             @(s switch
             {
                 EventStatus.Draft => "Nháp",

@@ -1,7 +1,6 @@
 ﻿using Checkout.Data;
 using Checkout.Models.Enums;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace Checkout.Services;
 
@@ -38,7 +37,11 @@ public interface ICheckInService
 public class CheckInService : ICheckInService
 {
     private readonly ApplicationDbContext _db;
-    private readonly BookingOptions _opt;
+
+    public CheckInService(ApplicationDbContext db)
+    {
+        _db = db;
+    }
 
     public Task<List<AssignedEventRow>> GetAssignedEventsAsync(int staffId)
     {

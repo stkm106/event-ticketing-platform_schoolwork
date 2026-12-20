@@ -11,7 +11,6 @@ public static class MyEventsModuleExtensions
         services.AddScoped<ICheckInService, CheckInService>();
         services.AddScoped<IQrService, QrService>();
         services.AddScoped<IEventReportService, EventReportService>();
-        services.AddScoped<IEventStaffService, EventStaffService>();
         return services;
     }
 }

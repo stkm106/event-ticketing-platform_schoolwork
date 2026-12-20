@@ -27,11 +27,16 @@
         string.Equals(area, "Admin", StringComparison.OrdinalIgnoreCase)
         && string.Equals(ctl, c, StringComparison.OrdinalIgnoreCase)
         && (a == null || string.Equals(act, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
-    string Act(params string[] c) => c.Any(x => string.Equals(x, ctl, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
-    var isStaffPage = string.Equals(ctl, "MyEvents", StringComparison.OrdinalIgnoreCase)
+    string Act(params string[] c) =>
+        string.IsNullOrEmpty(area)
+        && c.Any(x => string.Equals(x, ctl, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+    var isOrganizerArea = string.Equals(area, "Organizer", StringComparison.OrdinalIgnoreCase);
+    var isStaffPage = isOrganizerArea
+                      && string.Equals(ctl, "MyEvents", StringComparison.OrdinalIgnoreCase)
                       && string.Equals(act, "Staff", StringComparison.OrdinalIgnoreCase);
-    var isMyEventsActive = (string.Equals(ctl, "MyEvents", StringComparison.OrdinalIgnoreCase) && !isStaffPage)
-                           || string.Equals(ctl, "EventReports", StringComparison.OrdinalIgnoreCase);
+    var isMyEventsActive = isOrganizerArea
+                           && ((string.Equals(ctl, "MyEvents", StringComparison.OrdinalIgnoreCase) && !isStaffPage)
+                               || string.Equals(ctl, "EventReports", StringComparison.OrdinalIgnoreCase));
 }
 
 <!DOCTYPE html>
@@ -102,8 +107,8 @@
                     @if (role == "Organizer")
                     {
                         <div class="side-label">Tổ chức</div>
-                        <a class="@(isMyEventsActive ? "active" : "")" href="/MyEvents">📅 Sự kiện của tôi</a>
-                        <a class="@(isStaffPage ? "active" : "")" href="/MyEvents/Staff">👥 Quản lý Staff</a>
+                        <a class="@(isMyEventsActive ? "active" : "")" href="/Organizer/MyEvents">📅 Sự kiện của tôi</a>
+                        <a class="@(isStaffPage ? "active" : "")" href="/Organizer/MyEvents/Staff">👥 Quản lý Staff</a>
                     }
 
                     @* Admin *@
@@ -224,7 +229,7 @@
                     else if (role == "Organizer")
                     {
                         <a class="btn btn-sm btn-brand"
-                           href="/MyEvents/Create">
+                           href="/Organizer/MyEvents/Create">
                             ＋ Tạo sự kiện
                         </a>
                     }

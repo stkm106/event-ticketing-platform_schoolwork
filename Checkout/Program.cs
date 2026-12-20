@@ -105,6 +105,12 @@ app.MapAreaControllerRoute(
     pattern: "Admin/{controller=Events}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapAreaControllerRoute(
+    name: "organizer",
+    areaName: "Organizer",
+    pattern: "Organizer/{controller=MyEvents}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

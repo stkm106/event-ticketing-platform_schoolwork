@@ -4,8 +4,9 @@ using Checkout.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Checkout.Controllers;
+namespace Checkout.Areas.Organizer.Controllers;
 
+[Area("Organizer")]
 [Authorize(Policy = "OrganizerOnly")]
 public class MyEventsController : Controller
 {
